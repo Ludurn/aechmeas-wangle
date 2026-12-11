@@ -89,7 +89,16 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
                     Some(_) => {
                         let selected = index == app.home_grid.selected;
 
-                        render_card(grid[row][col], frame, selected);
+                        let line_width = grid[row][col].area().saturating_sub(2);
+                        let card_text = Text::from(vec![
+                            Line::from("Character Name Character Surname"),
+                            Line::from("─".repeat(line_width as usize)),
+                            Line::from("Simple Desc"),
+                            Line::from("Model Name"),
+                            Line::from("Last access: 01/01/1999, 11:24 PM"),
+                        ]);
+
+                        render_card(grid[row][col], frame, selected, card_text);
                     }
                     _ => {}
                 }
@@ -208,7 +217,7 @@ fn grid(rows: usize, cols: usize, area: Rect) -> Vec<Vec<Rect>> {
         .collect()
 }
 
-fn render_card(area: Rect, frame: &mut Frame, selected: bool) {
+fn render_card(area: Rect, frame: &mut Frame, selected: bool, card_text: Text) {
     let color = match selected {
         true => Color::Magenta,
         _ => Color::White,
@@ -216,15 +225,6 @@ fn render_card(area: Rect, frame: &mut Frame, selected: bool) {
 
     let card_block = Block::bordered().style(Style::default().fg(color));
     let card_inner = card_block.inner(area);
-    let line_width = area.area().saturating_sub(2);
-
-    let card_text = Text::from(vec![
-        Line::from("Character Name Character Surname"),
-        Line::from("─".repeat(line_width as usize)),
-        Line::from("Simple Desc"),
-        Line::from("Model Name"),
-        Line::from("Last access: 01/01/1999, 11:24 PM"),
-    ]);
 
     frame.render_widget(
         Paragraph::new(card_text).style(Style::default().fg(color)),
