@@ -106,6 +106,41 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
         }
     }
 
+    if let CurrentScreen::NewSheet = app.current_screen {
+        if app.models.is_empty() {
+            frame.render_widget("No models made", main_chunk);
+        } else {
+            let models = &app.models;
+            app.sheet_grid.update_layout(rows, cols, models.len());
+
+            let first_index = app.sheet_grid.scroll_row * cols;
+
+            for row in 0..rows {
+                for col in 0..cols {
+                    let index = first_index + row * cols + col;
+
+                    match models.get(index) {
+                        Some(model) => {
+                            let selected = index == app.sheet_grid.selected;
+
+                            let line_width = grid[row][col].area().saturating_sub(2);
+                            let card_text = Text::from(vec![
+                                Line::from(model.name.as_str()),
+                                Line::from("─".repeat(line_width as usize)),
+                                Line::from(model.description.as_str()),
+                                Line::from(format!("Created at: {}", model.created_at)),
+                                Line::from(format!("Updated at: {}", model.updated_at)),
+                            ]);
+
+                            render_card(grid[row][col], frame, selected, card_text);
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+
     if let CurrentScreen::Help = app.current_screen {
         let popup_block = Block::default()
             .title(Line::from("Commands").style(Style::default().fg(Color::Magenta)))
