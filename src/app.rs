@@ -1,4 +1,6 @@
-#[derive(Clone, Copy)]
+use rusqlite::Connection;
+
+#[derive(Clone, Copy, PartialEq)]
 pub enum CurrentScreen {
     Home,
     NewSheet,
@@ -16,14 +18,16 @@ pub struct GridState {
 }
 
 pub struct App {
+    connection: Connection,
     pub current_screen: CurrentScreen,
     pub previous_screen: Option<CurrentScreen>,
     pub home_grid: GridState,
 }
 
 impl App {
-    pub fn new() -> App {
+    pub fn new(connection: Connection) -> App {
         App {
+            connection,
             current_screen: CurrentScreen::Home,
             previous_screen: None,
             home_grid: GridState::default(),
@@ -42,11 +46,6 @@ impl App {
     }
 }
 
-impl Default for App {
-    fn default() -> Self {
-        Self::new()
-    }
-}
 
 impl CurrentScreen {
     pub fn next(self) -> Self {

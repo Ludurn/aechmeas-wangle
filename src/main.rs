@@ -1,19 +1,18 @@
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyModifiers};
 
-mod db;
-
 use aechmeas_wangle::{
     app::{App, CurrentScreen, GridState},
+    db,
     ui::ui,
 };
 
 fn main() -> std::io::Result<()> {
-    let _db = db::connection::open().expect("Failed to open database");
+    let con = db::open("app.db").expect("Failed to open and migrate database");
 
     println!("Database connected");
 
     ratatui::run(|terminal| {
-        let mut app = App::new();
+        let mut app = App::new(con);
         loop {
             terminal.draw(|frame| ui(frame, &mut app))?;
             if let Event::Key(key) = event::read()? {
