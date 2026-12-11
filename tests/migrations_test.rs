@@ -24,3 +24,22 @@ fn applies_migrations() {
         "migration did not create the `model` table"
     );
 }
+
+#[test]
+fn seeds_default_components() {
+    let connection = db::open_in_memory().expect("failed to open and migrate in-memory database");
+
+    let expected = ["textbox", "numericbox", "checkbox", "checklist", "slider"];
+
+    let mut stmt = connection
+        .prepare("SELECT cpt_type FROM component ORDER BY id_component")
+        .unwrap();
+
+    let actual: Vec<String> = stmt
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+
+    assert_eq!(actual, expected);
+}
