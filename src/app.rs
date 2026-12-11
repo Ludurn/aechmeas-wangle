@@ -1,5 +1,7 @@
 use rusqlite::Connection;
 
+use crate::db::models::{self, Model};
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum CurrentScreen {
     Home,
@@ -22,6 +24,8 @@ pub struct App {
     pub current_screen: CurrentScreen,
     pub previous_screen: Option<CurrentScreen>,
     pub home_grid: GridState,
+    pub sheet_grid: GridState,
+    pub models: Vec<Model>,
 }
 
 impl App {
@@ -31,12 +35,20 @@ impl App {
             current_screen: CurrentScreen::Home,
             previous_screen: None,
             home_grid: GridState::default(),
+            sheet_grid: GridState::default(),
+            models: Vec::new(),
         }
     }
 
-    pub fn set_screen(&mut self, next: CurrentScreen) {
+    pub fn set_screen(&mut self, next: CurrentScreen) -> rusqlite::Result<()> {
+        if next == CurrentScreen::NewSheet {
+            self.load_models()?;
+        }
+
         self.previous_screen = Some(self.current_screen);
         self.current_screen = next;
+
+        Ok(())
     }
 
     pub fn go_back(&mut self) {
@@ -44,8 +56,12 @@ impl App {
             self.current_screen = screen;
         }
     }
-}
 
+    pub fn load_models(&mut self) -> rusqlite::Result<()> {
+        self.models = models::get_all(&self.connection)?;
+        Ok(())
+    }
+}
 
 impl CurrentScreen {
     pub fn next(self) -> Self {
