@@ -12,6 +12,16 @@ mod tests {
     const TERMINAL_WIDTH: u16 = 80;
     const TERMINAL_HEIGHT: u16 = 24;
 
+    fn create_test_app(screen: CurrentScreen) -> App {
+        let connection =
+            aechmeas_wangle::db::open_in_memory().expect("failed t oopen test database");
+
+        let mut app = App::new(connection);
+        app.current_screen = screen;
+
+        app
+    }
+
     fn assert_screen_snapshot(name: &str, app: &mut App) {
         let backend = TestBackend::new(TERMINAL_WIDTH, TERMINAL_HEIGHT);
 
@@ -26,30 +36,21 @@ mod tests {
 
     #[test]
     fn home_screen() {
-        let mut app = App {
-            current_screen: CurrentScreen::Home,
-            ..App::default()
-        };
+        let mut app = create_test_app(CurrentScreen::Home);
 
         assert_screen_snapshot("home_screen", &mut app);
     }
 
     #[test]
     fn help_screen() {
-        let mut app = App {
-            current_screen: CurrentScreen::Help,
-            ..App::default()
-        };
+        let mut app = create_test_app(CurrentScreen::Help);
 
         assert_screen_snapshot("help_screen", &mut app);
     }
 
     #[test]
     fn exiting_screen() {
-        let mut app = App {
-            current_screen: CurrentScreen::Exiting,
-            ..App::default()
-        };
+        let mut app = create_test_app(CurrentScreen::Exiting);
 
         assert_screen_snapshot("exiting_screen", &mut app);
     }
