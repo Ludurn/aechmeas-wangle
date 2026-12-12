@@ -6,7 +6,7 @@ use ratatui::{
     widgets::{Block, Borders, Clear, Paragraph, Row, Table, Wrap},
 };
 
-use crate::app::{App, CurrentScreen, ScreenMode};
+use crate::app::{App, CurrentScreen, GridState, ScreenMode};
 
 pub fn ui(frame: &mut Frame, app: &mut App) {
     let area = frame.area();
@@ -86,36 +86,27 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
 
     let grid: Vec<Vec<Rect>> = grid(rows, cols, main_chunk);
 
-    let cards = [1];
-
-    app.home_grid.update_layout(rows, cols, cards.len());
-
     if let CurrentScreen::Home = app.current_screen {
-        let first_index = app.home_grid.scroll_row * cols;
+        let cards = [1];
+        app.home_grid.update_layout(rows, cols, cards.len());
 
-        for row in 0..rows {
-            for col in 0..cols {
-                let index = first_index + row * cols + col;
-
-                match cards.get(index) {
-                    Some(_) => {
-                        let selected = index == app.home_grid.selected;
-
-                        let line_width = grid[row][col].area().saturating_sub(2);
-                        let card_text = Text::from(vec![
-                            Line::from("Character Name Character Surname"),
-                            Line::from("─".repeat(line_width as usize)),
-                            Line::from("Simple Desc"),
-                            Line::from("Model Name"),
-                            Line::from("Last access: 01/01/1999, 11:24 PM"),
-                        ]);
-
-                        render_card(grid[row][col], frame, selected, card_text);
-                    }
-                    _ => {}
-                }
-            }
-        }
+        build_card_grid(
+            frame,
+            &app.home_grid,
+            &grid,
+            cols,
+            rows,
+            &cards,
+            |_, line_width| {
+                Text::from(vec![
+                    Line::from("Character Name Character Surname"),
+                    Line::from("─".repeat(line_width as usize)),
+                    Line::from("Simple Desc"),
+                    Line::from("Model Name"),
+                    Line::from("Last access: 01/01/1999, 11:24 PM"),
+                ])
+            },
+        );
     }
 
     if let CurrentScreen::NewSheet = app.current_screen {
@@ -125,31 +116,23 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
             let models = &app.models;
             app.sheet_grid.update_layout(rows, cols, models.len());
 
-            let first_index = app.sheet_grid.scroll_row * cols;
-
-            for row in 0..rows {
-                for col in 0..cols {
-                    let index = first_index + row * cols + col;
-
-                    match models.get(index) {
-                        Some(model) => {
-                            let selected = index == app.sheet_grid.selected;
-
-                            let line_width = grid[row][col].area().saturating_sub(2);
-                            let card_text = Text::from(vec![
-                                Line::from(model.name.as_str()),
-                                Line::from("─".repeat(line_width as usize)),
-                                Line::from(model.description.as_str()),
-                                Line::from(format!("Created at: {}", model.created_at)),
-                                Line::from(format!("Updated at: {}", model.updated_at)),
-                            ]);
-
-                            render_card(grid[row][col], frame, selected, card_text);
-                        }
-                        _ => {}
-                    }
-                }
-            }
+            build_card_grid(
+                frame,
+                &app.sheet_grid,
+                &grid,
+                cols,
+                rows,
+                &models,
+                |model, line_width| {
+                    Text::from(vec![
+                        Line::from(model.name.clone()),
+                        Line::from("─".repeat(line_width as usize)),
+                        Line::from(model.description.clone()),
+                        Line::from(format!("Created at: {}", model.created_at)),
+                        Line::from(format!("Updated at: {}", model.updated_at)),
+                    ])
+                },
+            );
         }
     }
 
@@ -278,4 +261,29 @@ fn render_card(area: Rect, frame: &mut Frame, selected: bool, card_text: Text) {
         card_inner,
     );
     frame.render_widget(card_block, area);
+}
+
+fn build_card_grid<T>(
+    frame: &mut Frame,
+    screen_grid: &GridState,
+    grid: &[Vec<Rect>],
+    cols: usize,
+    rows: usize,
+    cards: &[T],
+    card_text: impl Fn(&T, u16) -> Text<'static>,
+) {
+    let first_index = screen_grid.scroll_row * cols;
+
+    for row in 0..rows {
+        for col in 0..cols {
+            let index = first_index + row * cols + col;
+
+            if let Some(card) = cards.get(index) {
+                let selected = index == screen_grid.selected;
+                let line_width = grid[row][col].width.saturating_sub(2);
+
+                render_card(grid[row][col], frame, selected, card_text(card, line_width));
+            }
+        }
+    }
 }
