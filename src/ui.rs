@@ -6,51 +6,63 @@ use ratatui::{
     widgets::{Block, Borders, Clear, Paragraph, Row, Table, Wrap},
 };
 
-use crate::app::{App, CurrentScreen};
+use crate::app::{App, CurrentScreen, ScreenMode};
 
 pub fn ui(frame: &mut Frame, app: &mut App) {
     let area = frame.area();
 
-    let default_layout = Layout::default()
-        .direction(Direction::Vertical)
-        .constraints([
+    app.screen_mode = match app.current_screen {
+        _ => ScreenMode::Normal,
+    };
+
+    let constraints = match app.screen_mode {
+        ScreenMode::Normal => vec![
             Constraint::Length(3),
             Constraint::Min(1),
             Constraint::Length(3),
-        ])
-        .split(area);
+        ],
+        ScreenMode::Editing => vec![Constraint::Min(1), Constraint::Length(3)],
+    };
+    let default_layout = Layout::vertical(constraints).split(area);
 
-    let nav_layout = Layout::default()
-        .direction(Direction::Horizontal)
-        .flex(Flex::SpaceEvenly)
-        .constraints([
-            Constraint::Max(12),
-            Constraint::Max(13),
-            Constraint::Max(13),
-        ])
-        .split(default_layout[0]);
+    let (nav_index, main_index, hints_index) = match app.screen_mode {
+        ScreenMode::Normal => (0, 1, 2),
+        ScreenMode::Editing => (0, 0, 1),
+    };
 
-    let nav_labels = ["HOME", "NEW SHEET", "MODEL"];
+    if app.screen_mode == ScreenMode::Normal {
+        let nav_layout = Layout::default()
+            .direction(Direction::Horizontal)
+            .flex(Flex::SpaceEvenly)
+            .constraints([
+                Constraint::Max(12),
+                Constraint::Max(13),
+                Constraint::Max(13),
+            ])
+            .split(default_layout[nav_index]);
 
-    nav_labels.iter().enumerate().for_each(|(index, &label)| {
-        let p_color = match (&app.current_screen, label) {
-            (CurrentScreen::Home, "HOME") => Color::Magenta,
-            (CurrentScreen::NewSheet, "NEW SHEET") => Color::Magenta,
-            (CurrentScreen::Model, "MODEL") => Color::Magenta,
-            _ => Color::White,
-        };
-        frame.render_widget(
-            Paragraph::new(label)
-                .block(Block::bordered())
-                .centered()
-                .style(p_color),
-            nav_layout[index],
-        );
-    });
+        let nav_labels = ["HOME", "NEW SHEET", "MODEL"];
+
+        nav_labels.iter().enumerate().for_each(|(index, &label)| {
+            let p_color = match (&app.current_screen, label) {
+                (CurrentScreen::Home, "HOME") => Color::Magenta,
+                (CurrentScreen::NewSheet, "NEW SHEET") => Color::Magenta,
+                (CurrentScreen::Model, "MODEL") => Color::Magenta,
+                _ => Color::White,
+            };
+            frame.render_widget(
+                Paragraph::new(label)
+                    .block(Block::bordered())
+                    .centered()
+                    .style(p_color),
+                nav_layout[index],
+            );
+        });
+    }
 
     let main_block = Block::bordered();
-    let main_chunk = main_block.inner(default_layout[1]);
-    frame.render_widget(main_block, default_layout[1]);
+    let main_chunk = main_block.inner(default_layout[main_index]);
+    frame.render_widget(main_block, default_layout[main_index]);
 
     let (w, h) = (area.width, area.height);
 
@@ -192,7 +204,7 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
         .direction(Direction::Horizontal)
         .flex(Flex::Center)
         .constraints([Constraint::Max(70)])
-        .split(default_layout[2]);
+        .split(default_layout[hints_index]);
 
     let global_key_hints = "[H] Previous tab | [L] or [TAB] Next tab | [q] Quit | [?] Help";
 

@@ -11,6 +11,12 @@ pub enum CurrentScreen {
     Exiting,
 }
 
+#[derive(PartialEq)]
+pub enum ScreenMode {
+    Normal,
+    Editing,
+}
+
 pub struct GridState {
     pub visible_rows: usize,
     pub visible_cols: usize,
@@ -22,6 +28,7 @@ pub struct GridState {
 pub struct App {
     connection: Connection,
     pub current_screen: CurrentScreen,
+    pub screen_mode: ScreenMode,
     pub previous_screen: Option<CurrentScreen>,
     pub home_grid: GridState,
     pub sheet_grid: GridState,
@@ -33,6 +40,7 @@ impl App {
         App {
             connection,
             current_screen: CurrentScreen::Home,
+            screen_mode: ScreenMode::Normal,
             previous_screen: None,
             home_grid: GridState::default(),
             sheet_grid: GridState::default(),
