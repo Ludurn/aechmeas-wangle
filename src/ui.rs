@@ -113,27 +113,30 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
         if app.models.is_empty() {
             frame.render_widget("No models made", main_chunk);
         } else {
-            let models = &app.models;
-            app.sheet_grid.update_layout(rows, cols, models.len());
-
-            build_card_grid(
-                frame,
-                &app.sheet_grid,
-                &grid,
-                cols,
-                rows,
-                &models,
-                |model, line_width| {
-                    Text::from(vec![
-                        Line::from(model.name.clone()),
-                        Line::from("─".repeat(line_width as usize)),
-                        Line::from(model.description.clone()),
-                        Line::from(format!("Created at: {}", model.created_at)),
-                        Line::from(format!("Updated at: {}", model.updated_at)),
-                    ])
-                },
-            );
         }
+    }
+
+    if let CurrentScreen::Model = app.current_screen {
+        let models = &app.models;
+        app.model_grid.update_layout(rows, cols, models.len());
+
+        build_card_grid(
+            frame,
+            &app.model_grid,
+            &grid,
+            cols,
+            rows,
+            &models,
+            |model, line_width| {
+                Text::from(vec![
+                    Line::from(model.name.clone()),
+                    Line::from("─".repeat(line_width as usize)),
+                    Line::from(model.description.clone()),
+                    Line::from(format!("Created at: {}", model.created_at)),
+                    Line::from(format!("Updated at: {}", model.updated_at)),
+                ])
+            },
+        );
     }
 
     if let CurrentScreen::Help = app.current_screen {

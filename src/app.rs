@@ -31,7 +31,7 @@ pub struct App {
     pub screen_mode: ScreenMode,
     pub previous_screen: Option<CurrentScreen>,
     pub home_grid: GridState,
-    pub sheet_grid: GridState,
+    pub model_grid: GridState,
     pub models: Vec<Model>,
 }
 
@@ -43,7 +43,7 @@ impl App {
             screen_mode: ScreenMode::Normal,
             previous_screen: None,
             home_grid: GridState::default(),
-            sheet_grid: GridState::default(),
+            model_grid: GridState::default(),
             models: Vec::new(),
         }
     }

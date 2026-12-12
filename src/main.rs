@@ -38,13 +38,13 @@ fn main() -> std::io::Result<()> {
                         if let Some(screen) = handle_global_keys(key, app.current_screen) {
                             let _ = app.set_screen(screen);
                         } else {
-                            handle_grid_navigation(key, &mut app.sheet_grid);
                         }
                     }
                     CurrentScreen::Model => {
                         if let Some(screen) = handle_global_keys(key, app.current_screen) {
                             let _ = app.set_screen(screen);
                         } else {
+                            handle_grid_navigation(key, &mut app.model_grid);
                         }
                     }
                     CurrentScreen::Help => match key.code {
