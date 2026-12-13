@@ -1,9 +1,9 @@
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Direction, Flex, Layout, Rect},
-    style::{Color, Style},
+    style::{Color, Modifier, Style},
     text::{Line, Text},
-    widgets::{Block, Borders, Clear, Paragraph, Row, Table, Wrap},
+    widgets::{Block, Borders, Clear, List, ListItem, Paragraph, Row, Table, Wrap},
 };
 
 use crate::app::{App, CurrentScreen, GridState, ScreenMode};
@@ -111,8 +111,22 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
 
     if let CurrentScreen::NewSheet = app.current_screen {
         if app.models.is_empty() {
-            frame.render_widget("No models made", main_chunk);
+            let no_model_text =
+                Text::from("You need at least one Model to create a Sheet").centered();
+            frame.render_widget(no_model_text, centered_rect(150, 1, main_chunk));
         } else {
+            let items = app.models.iter().map(|model| {
+                ListItem::new(Text::from(vec![
+                    Line::from(model.name.as_str()).style(Modifier::BOLD),
+                    Line::from(model.description.as_str()),
+                ]))
+            });
+
+            let list = List::new(items)
+                .highlight_style(Style::default().add_modifier(Modifier::REVERSED))
+                .highlight_symbol(" > ");
+
+            frame.render_stateful_widget(list, main_chunk, &mut app.sheet_list.state);
         }
     }
 

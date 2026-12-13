@@ -38,6 +38,11 @@ fn main() -> std::io::Result<()> {
                         if let Some(screen) = handle_global_keys(key, app.current_screen) {
                             let _ = app.set_screen(screen);
                         } else {
+                            match key.code {
+                                KeyCode::Char('j') => app.sheet_list.move_down(app.models.len()),
+                                KeyCode::Char('k') => app.sheet_list.move_up(app.models.len()),
+                                _ => {}
+                            }
                         }
                     }
                     CurrentScreen::Model => {
