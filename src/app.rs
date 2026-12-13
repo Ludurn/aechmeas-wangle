@@ -1,3 +1,4 @@
+use ratatui::widgets::ListState;
 use rusqlite::Connection;
 
 use crate::db::models::{self, Model};
@@ -25,6 +26,11 @@ pub struct GridState {
     pub total_items: usize,
 }
 
+#[derive(Default)]
+pub struct ListController {
+    pub state: ListState,
+}
+
 pub struct App {
     connection: Connection,
     pub current_screen: CurrentScreen,
@@ -32,6 +38,7 @@ pub struct App {
     pub previous_screen: Option<CurrentScreen>,
     pub home_grid: GridState,
     pub model_grid: GridState,
+    pub sheet_list: ListController,
     pub models: Vec<Model>,
 }
 
@@ -44,6 +51,7 @@ impl App {
             previous_screen: None,
             home_grid: GridState::default(),
             model_grid: GridState::default(),
+            sheet_list: ListController::default(),
             models: Vec::new(),
         }
     }
@@ -51,6 +59,11 @@ impl App {
     pub fn set_screen(&mut self, next: CurrentScreen) -> rusqlite::Result<()> {
         if next == CurrentScreen::NewSheet {
             self.load_models()?;
+            self.sheet_list.state.select(if self.models.is_empty() {
+                None
+            } else {
+                Some(0)
+            });
         }
 
         self.previous_screen = Some(self.current_screen);
@@ -177,5 +190,31 @@ impl GridState {
 impl Default for GridState {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl ListController {
+    pub fn move_down(&mut self, len: usize) {
+        if len == 0 {
+            self.state.select(None);
+            return;
+        }
+
+        let next = self.state.selected().map_or(0, |i| (i + 1) % len);
+        self.state.select(Some(next));
+    }
+
+    pub fn move_up(&mut self, len: usize) {
+        if len == 0 {
+            self.state.select(None);
+            return;
+        }
+
+        let previous = self
+            .state
+            .selected()
+            .map_or(len - 1, |i| if i == 0 { len - 1 } else { i - 1 });
+
+        self.state.select(Some(previous));
     }
 }
