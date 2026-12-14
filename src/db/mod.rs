@@ -2,9 +2,11 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
+pub mod components;
 mod connection;
 mod migrations;
 pub mod models;
+pub mod pages;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
