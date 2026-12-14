@@ -11,26 +11,22 @@ use crate::app::{App, CurrentScreen, GridState, ScreenMode};
 pub fn ui(frame: &mut Frame, app: &mut App) {
     let area = frame.area();
 
-    app.screen_mode = match app.current_screen {
-        _ => ScreenMode::Normal,
-    };
-
     let constraints = match app.screen_mode {
-        ScreenMode::Normal => vec![
+        ScreenMode::Editing => vec![Constraint::Min(1), Constraint::Length(3)],
+        _ => vec![
             Constraint::Length(3),
             Constraint::Min(1),
             Constraint::Length(3),
         ],
-        ScreenMode::Editing => vec![Constraint::Min(1), Constraint::Length(3)],
     };
     let default_layout = Layout::vertical(constraints).split(area);
 
     let (nav_index, main_index, hints_index) = match app.screen_mode {
-        ScreenMode::Normal => (0, 1, 2),
         ScreenMode::Editing => (0, 0, 1),
+        _ => (0, 1, 2),
     };
 
-    if app.screen_mode == ScreenMode::Normal {
+    if app.screen_mode != ScreenMode::Editing {
         let nav_layout = Layout::default()
             .direction(Direction::Horizontal)
             .flex(Flex::SpaceEvenly)
