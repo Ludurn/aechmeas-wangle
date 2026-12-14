@@ -1,7 +1,11 @@
 use ratatui::widgets::ListState;
 use rusqlite::Connection;
 
-use crate::db::models::{self, Model};
+use crate::db::{
+    components::{self, Component, PageComponent},
+    models::{self, Model},
+    pages::Page,
+};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum CurrentScreen {
@@ -50,6 +54,16 @@ pub struct ListController {
     pub state: ListState,
 }
 
+pub struct SheetModel {
+    pub name: String,
+    pub description: String,
+    pub pages: Vec<Page>,
+    pub components: Vec<PageComponent>,
+    pub created_at: String,
+    pub updated_at: String,
+    pub last_access: String,
+}
+
 pub struct App {
     connection: Connection,
     pub current_screen: CurrentScreen,
@@ -60,6 +74,8 @@ pub struct App {
     pub model_grid: GridState,
     pub sheet_list: ListController,
     pub models: Vec<Model>,
+    pub toolbox: Vec<Component>,
+    pub editing_model: SheetModel,
 }
 
 impl App {
@@ -74,6 +90,8 @@ impl App {
             model_grid: GridState::default(),
             sheet_list: ListController::default(),
             models: Vec::new(),
+            toolbox: Vec::new(),
+            editing_model: SheetModel::new(),
         }
     }
 
@@ -264,6 +282,20 @@ impl EditorTab {
             EditorTab::Components => EditorTab::Pages,
             EditorTab::Pages => EditorTab::Description,
             EditorTab::Description => EditorTab::Name,
+        }
+    }
+}
+
+impl SheetModel {
+    pub fn new() -> Self {
+        SheetModel {
+            name: String::new(),
+            description: String::new(),
+            pages: Vec::new(),
+            components: Vec::new(),
+            created_at: String::new(),
+            updated_at: String::new(),
+            last_access: String::new(),
         }
     }
 }
