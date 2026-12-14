@@ -13,9 +13,18 @@ pub enum CurrentScreen {
 }
 
 #[derive(PartialEq)]
+pub enum DialogType {
+    Enter,
+    Exit,
+    Add,
+    Remove,
+}
+
+#[derive(PartialEq)]
 pub enum ScreenMode {
     Normal,
     Editing,
+    Dialog(DialogType),
 }
 
 pub struct GridState {
@@ -34,8 +43,8 @@ pub struct ListController {
 pub struct App {
     connection: Connection,
     pub current_screen: CurrentScreen,
-    pub screen_mode: ScreenMode,
     pub previous_screen: Option<CurrentScreen>,
+    pub screen_mode: ScreenMode,
     pub home_grid: GridState,
     pub model_grid: GridState,
     pub sheet_list: ListController,
@@ -47,8 +56,8 @@ impl App {
         App {
             connection,
             current_screen: CurrentScreen::Home,
-            screen_mode: ScreenMode::Normal,
             previous_screen: None,
+            screen_mode: ScreenMode::Normal,
             home_grid: GridState::default(),
             model_grid: GridState::default(),
             sheet_list: ListController::default(),
