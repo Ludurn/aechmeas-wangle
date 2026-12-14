@@ -158,60 +158,83 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
         let editor_layout =
             Layout::vertical([Constraint::Length(5), Constraint::Min(1)]).split(main_chunk);
 
-        let editor_tabs = Layout::default()
-            .direction(Direction::Vertical)
-            .constraints([Constraint::Length(2), Constraint::Length(2)])
-            .split(editor_layout[0]);
+        {
+            let editor_upper_content = [
+                app.editing_model.name.as_str(),
+                app.editing_model.description.as_str(),
+            ];
 
-        let editor_upper_labels = ["Name", "Description"];
+            let editor_upper_tabs = Layout::default()
+                .direction(Direction::Vertical)
+                .constraints([Constraint::Length(2), Constraint::Length(2)])
+                .split(editor_layout[0]);
 
-        editor_upper_labels
-            .iter()
-            .enumerate()
-            .for_each(|(index, &title)| {
+            let editor_upper_labels = ["Name", "Description"];
+
+            for (index, (tab, &title)) in editor_upper_tabs
+                .iter()
+                .zip(editor_upper_labels.iter())
+                .enumerate()
+            {
                 let p_color = match (&app.model_editor_tab, title) {
                     (EditorTab::Name, "Name") => Color::Magenta,
                     (EditorTab::Description, "Description") => Color::Magenta,
                     _ => Color::White,
                 };
                 frame.render_widget(
-                    Paragraph::new(format!("{}: ", title))
+                    Paragraph::new(format!("{}: {}", title, editor_upper_content[index]))
                         .block(Block::default())
                         .style(p_color),
-                    editor_tabs[index],
+                    *tab,
                 );
-            });
+            }
+        }
 
-        let editor_lower_tabs = Layout::default()
-            .direction(Direction::Horizontal)
-            .flex(Flex::SpaceEvenly)
-            .constraints([
-                Constraint::Length(25),
-                Constraint::Min(25),
-                Constraint::Length(40),
-            ])
-            .split(editor_layout[1]);
+        {
+            let editor_lower_content = (
+                &app.editing_model.pages,
+                &app.editing_model.components,
+                &app.toolbox,
+            );
 
-        let editor_lower_labels = ["Pages", "Components", "Toolbox"];
+            let editor_lower_tabs = Layout::default()
+                .direction(Direction::Horizontal)
+                .flex(Flex::SpaceEvenly)
+                .constraints([
+                    Constraint::Length(25),
+                    Constraint::Min(25),
+                    Constraint::Length(40),
+                ])
+                .split(editor_layout[1]);
 
-        editor_lower_labels
-            .iter()
-            .enumerate()
-            .for_each(|(index, &title)| {
+            let editor_lower_labels = ["Pages", "Components", "Toolbox"];
+
+            for (_, (tab, &title)) in editor_lower_tabs
+                .iter()
+                .zip(editor_lower_labels.iter())
+                .enumerate()
+            {
                 let p_color = match (&app.model_editor_tab, title) {
                     (EditorTab::Pages, "Pages") => Color::Magenta,
                     (EditorTab::Components, "Components") => Color::Magenta,
                     (EditorTab::ToolBox, "Toolbox") => Color::Magenta,
                     _ => Color::White,
                 };
+                let content = match title {
+                    "Pages" => "page",
+                    "Components" => "component",
+                    "ToolBox" => "toolbox",
+                    _ => "",
+                };
                 frame.render_widget(
                     Paragraph::new("")
                         .block(Block::bordered().title(title))
                         .centered()
                         .style(p_color),
-                    editor_lower_tabs[index],
-                );
-            });
+                    *tab,
+                )
+            }
+        }
     }
 
     if let CurrentScreen::Help = app.current_screen {
