@@ -4,7 +4,7 @@ use aechmeas_wangle::{
     app::{
         App, CurrentScreen,
         DialogType::{self},
-        GridState, ScreenMode,
+        EditorTab, GridState, ScreenMode,
     },
     db,
     ui::ui,
@@ -76,6 +76,33 @@ fn main() -> color_eyre::Result<()> {
                                     app.set_screen(screen)?;
                                 } else {
                                     handle_grid_navigation(key, &mut app.model_grid);
+                                }
+                            }
+                        },
+                        _ => {}
+                    },
+                    CurrentScreen::ModelEditor => match app.screen_mode {
+                        ScreenMode::Dialog(DialogType::Exit) => match key.code {
+                            KeyCode::Char('y') => {
+                                app.go_back();
+                                app.screen_mode = ScreenMode::Normal;
+                            }
+                            KeyCode::Char('n') => {
+                                app.screen_mode = ScreenMode::Editing;
+                            }
+                            _ => {}
+                        },
+                        ScreenMode::Editing => match key.code {
+                            KeyCode::Char('c') => {
+                                app.screen_mode = ScreenMode::Dialog(DialogType::Exit);
+                            }
+                            _ => {
+                                if let Some(screen) = handle_global_keys(key) {
+                                    app.set_screen(screen)?;
+                                } else if let Some(tab) =
+                                    handle_editor_navigation(key, app.model_editor_tab)
+                                {
+                                    app.set_editor_tab(tab);
                                 }
                             }
                         },

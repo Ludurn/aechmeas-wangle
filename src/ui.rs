@@ -10,7 +10,7 @@ use crate::app::{
     App,
     CurrentScreen::{self},
     DialogType::{self},
-    GridState, ScreenMode,
+    EditorTab, GridState, ScreenMode,
 };
 
 pub fn ui(frame: &mut Frame, app: &mut App) {
@@ -294,6 +294,17 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
             render_dialog(frame, main_chunk, "Create?", |line_width| {
                 Text::from(vec![
                     Line::from("Proceed to Model creation menu?"),
+                    Line::from("─".repeat(line_width as usize)),
+                    Line::from(""),
+                    Line::from("[Y] Yes    [N] No"),
+                ])
+            });
+        }
+        (ScreenMode::Dialog(DialogType::Exit), CurrentScreen::ModelEditor) => {
+            clear_frame(frame);
+            render_dialog(frame, main_chunk, "Abandon?", |line_width| {
+                Text::from(vec![
+                    Line::from("Abandon current creation?"),
                     Line::from("─".repeat(line_width as usize)),
                     Line::from(""),
                     Line::from("[Y] Yes    [N] No"),
