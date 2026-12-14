@@ -6,7 +6,12 @@ use ratatui::{
     widgets::{Block, Borders, Clear, List, ListItem, Paragraph, Row, Table, Wrap},
 };
 
-use crate::app::{App, CurrentScreen, GridState, ScreenMode};
+use crate::app::{
+    App,
+    CurrentScreen::{self},
+    DialogType::{self},
+    GridState, ScreenMode,
+};
 
 pub fn ui(frame: &mut Frame, app: &mut App) {
     let area = frame.area();
@@ -222,7 +227,20 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
                 Line::from("[Y] Yes    [N] No"),
             ])
         });
+    }
 
+    match (&app.screen_mode, &app.current_screen) {
+        (ScreenMode::Dialog(DialogType::Enter), CurrentScreen::Model) => {
+            render_dialog(frame, main_chunk, "Create?", |line_width| {
+                Text::from(vec![
+                    Line::from("Proceed to Model creation menu?"),
+                    Line::from("─".repeat(line_width as usize)),
+                    Line::from(""),
+                    Line::from("[Y] Yes    [N] No"),
+                ])
+            });
+        }
+        _ => {}
     }
 }
 

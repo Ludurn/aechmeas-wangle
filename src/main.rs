@@ -1,7 +1,11 @@
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyModifiers};
 
 use aechmeas_wangle::{
-    app::{App, CurrentScreen, GridState},
+    app::{
+        App, CurrentScreen,
+        DialogType::{self},
+        GridState, ScreenMode,
+    },
     db,
     ui::ui,
 };
@@ -50,15 +54,33 @@ fn main() -> color_eyre::Result<()> {
                             }
                         }
                     }
-                    CurrentScreen::Model => {
-                        if let Some(screen) = handle_global_keys(key)
-                            .or_else(|| handle_menu_navigation(key, app.current_screen))
-                        {
-                            app.set_screen(screen)?;
-                        } else {
-                            handle_grid_navigation(key, &mut app.model_grid);
-                        }
-                    }
+                    CurrentScreen::Model => match app.screen_mode {
+                        ScreenMode::Dialog(DialogType::Enter) => match key.code {
+                            KeyCode::Char('y') => {
+                                app.set_screen(CurrentScreen::Home)?;
+                                app.screen_mode = ScreenMode::Editing;
+                            }
+                            KeyCode::Char('n') => {
+                                app.screen_mode = ScreenMode::Normal;
+                            }
+                            _ => {}
+                        },
+                        ScreenMode::Normal => match key.code {
+                            KeyCode::Char('a') => {
+                                app.screen_mode = ScreenMode::Dialog(DialogType::Enter);
+                            }
+                            _ => {
+                                if let Some(screen) = handle_global_keys(key)
+                                    .or_else(|| handle_menu_navigation(key, app.current_screen))
+                                {
+                                    app.set_screen(screen)?;
+                                } else {
+                                    handle_grid_navigation(key, &mut app.model_grid);
+                                }
+                            }
+                        },
+                        _ => {}
+                    },
                     CurrentScreen::Help => match key.code {
                         KeyCode::Esc => app.go_back(),
                         _ => {}
