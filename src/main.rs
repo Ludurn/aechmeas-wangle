@@ -6,7 +6,8 @@ use aechmeas_wangle::{
     ui::ui,
 };
 
-fn main() -> std::io::Result<()> {
+fn main() -> color_eyre::Result<()> {
+    color_eyre::install()?;
     let con = db::open("app.db").expect("Failed to open and migrate database");
 
     println!("Database connected");
@@ -29,14 +30,14 @@ fn main() -> std::io::Result<()> {
                 match app.current_screen {
                     CurrentScreen::Home => {
                         if let Some(screen) = handle_global_keys(key, app.current_screen) {
-                            let _ = app.set_screen(screen);
+                            app.set_screen(screen)?;
                         } else {
                             handle_grid_navigation(key, &mut app.home_grid);
                         }
                     }
                     CurrentScreen::NewSheet => {
                         if let Some(screen) = handle_global_keys(key, app.current_screen) {
-                            let _ = app.set_screen(screen);
+                            app.set_screen(screen)?;
                         } else {
                             match key.code {
                                 KeyCode::Char('j') => app.sheet_list.move_down(app.models.len()),
@@ -47,11 +48,11 @@ fn main() -> std::io::Result<()> {
                     }
                     CurrentScreen::Model => {
                         if let Some(screen) = handle_global_keys(key, app.current_screen) {
-                            let _ = app.set_screen(screen);
                         } else {
                             handle_grid_navigation(key, &mut app.model_grid);
                         }
                     }
+                            app.set_screen(screen)?;
                     CurrentScreen::Help => match key.code {
                         KeyCode::Esc => app.go_back(),
                         _ => {}
