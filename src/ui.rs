@@ -214,29 +214,15 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
 
     if let CurrentScreen::Exiting = app.current_screen {
         clear_frame(frame);
+        render_dialog(frame, main_chunk, "Quit?", |line_width| {
+            Text::from(vec![
+                Line::from("Would you like to quit the app?"),
+                Line::from("─".repeat(line_width as usize)),
+                Line::from(""),
+                Line::from("[Y] Yes    [N] No"),
+            ])
+        });
 
-        let popup_block = Block::default()
-            .title("Quit?")
-            .borders(Borders::ALL)
-            .style(Style::default().bg(Color::Reset));
-
-        let popup_area = centered_rect(50, 8, area);
-        let line_width = popup_area.width.saturating_sub(2);
-
-        let exit_text = Text::from(vec![
-            Line::from("Would you like to quit the app?"),
-            Line::from("─".repeat(line_width as usize)),
-            Line::from(""),
-            Line::from("[Y] Yes    [N] No"),
-        ]);
-
-        let exit_paragraph = Paragraph::new(exit_text)
-            .style(Style::default().fg(Color::Blue))
-            .alignment(Alignment::Center)
-            .block(popup_block)
-            .wrap(Wrap { trim: false });
-
-        frame.render_widget(exit_paragraph, popup_area);
     }
 }
 
@@ -299,4 +285,28 @@ fn build_card_grid<T>(
             }
         }
     }
+}
+
+fn render_dialog(
+    frame: &mut Frame,
+    area: Rect,
+    dialog_title: &str,
+    dialog_text: impl Fn(u16) -> Text<'static>,
+) {
+    let popup_block = Block::default()
+        .title(dialog_title)
+        .borders(Borders::ALL)
+        .style(Style::default().bg(Color::Reset));
+
+    let popup_area = centered_rect(75, 8, area);
+    let line_width = popup_area.width.saturating_sub(2);
+
+    let dialog_paragraph = Paragraph::new(dialog_text(line_width))
+        .style(Style::default().fg(Color::Blue))
+        .alignment(Alignment::Center)
+        .block(popup_block)
+        .wrap(Wrap { trim: false });
+
+    frame.render_widget(Clear, popup_area);
+    frame.render_widget(dialog_paragraph, popup_area);
 }
