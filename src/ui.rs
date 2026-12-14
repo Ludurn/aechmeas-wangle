@@ -154,6 +154,66 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
         );
     }
 
+    if let CurrentScreen::ModelEditor = app.current_screen {
+        let editor_layout =
+            Layout::vertical([Constraint::Length(5), Constraint::Min(1)]).split(main_chunk);
+
+        let editor_tabs = Layout::default()
+            .direction(Direction::Vertical)
+            .constraints([Constraint::Length(2), Constraint::Length(2)])
+            .split(editor_layout[0]);
+
+        let editor_upper_labels = ["Name", "Description"];
+
+        editor_upper_labels
+            .iter()
+            .enumerate()
+            .for_each(|(index, &title)| {
+                let p_color = match (&app.model_editor_tab, title) {
+                    (EditorTab::Name, "Name") => Color::Magenta,
+                    (EditorTab::Description, "Description") => Color::Magenta,
+                    _ => Color::White,
+                };
+                frame.render_widget(
+                    Paragraph::new(format!("{}: ", title))
+                        .block(Block::default())
+                        .style(p_color),
+                    editor_tabs[index],
+                );
+            });
+
+        let editor_lower_tabs = Layout::default()
+            .direction(Direction::Horizontal)
+            .flex(Flex::SpaceEvenly)
+            .constraints([
+                Constraint::Length(25),
+                Constraint::Min(25),
+                Constraint::Length(40),
+            ])
+            .split(editor_layout[1]);
+
+        let editor_lower_labels = ["Pages", "Components", "Toolbox"];
+
+        editor_lower_labels
+            .iter()
+            .enumerate()
+            .for_each(|(index, &title)| {
+                let p_color = match (&app.model_editor_tab, title) {
+                    (EditorTab::Pages, "Pages") => Color::Magenta,
+                    (EditorTab::Components, "Components") => Color::Magenta,
+                    (EditorTab::ToolBox, "Toolbox") => Color::Magenta,
+                    _ => Color::White,
+                };
+                frame.render_widget(
+                    Paragraph::new("")
+                        .block(Block::bordered().title(title))
+                        .centered()
+                        .style(p_color),
+                    editor_lower_tabs[index],
+                );
+            });
+    }
+
     if let CurrentScreen::Help = app.current_screen {
         let popup_block = Block::default()
             .title(Line::from("Commands").style(Style::default().fg(Color::Magenta)))

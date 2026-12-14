@@ -8,6 +8,7 @@ pub enum CurrentScreen {
     Home,
     NewSheet,
     Model,
+    ModelEditor,
     Help,
     Exiting,
 }
@@ -99,6 +100,7 @@ impl CurrentScreen {
             CurrentScreen::Home => CurrentScreen::NewSheet,
             CurrentScreen::NewSheet => CurrentScreen::Model,
             CurrentScreen::Model => CurrentScreen::Home,
+            CurrentScreen::ModelEditor => CurrentScreen::Model,
             _ => CurrentScreen::Exiting,
         }
     }
@@ -108,6 +110,7 @@ impl CurrentScreen {
             CurrentScreen::Home => CurrentScreen::Model,
             CurrentScreen::NewSheet => CurrentScreen::Home,
             CurrentScreen::Model => CurrentScreen::NewSheet,
+            CurrentScreen::ModelEditor => CurrentScreen::Model,
             _ => CurrentScreen::Exiting,
         }
     }
