@@ -13,6 +13,15 @@ pub enum CurrentScreen {
     Exiting,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum EditorTab {
+    Name,
+    Description,
+    Pages,
+    Components,
+    ToolBox,
+}
+
 #[derive(PartialEq)]
 pub enum DialogType {
     Enter,
@@ -45,6 +54,7 @@ pub struct App {
     connection: Connection,
     pub current_screen: CurrentScreen,
     pub previous_screen: Option<CurrentScreen>,
+    pub model_editor_tab: EditorTab,
     pub screen_mode: ScreenMode,
     pub home_grid: GridState,
     pub model_grid: GridState,
@@ -59,6 +69,7 @@ impl App {
             current_screen: CurrentScreen::Home,
             previous_screen: None,
             screen_mode: ScreenMode::Normal,
+            model_editor_tab: EditorTab::Name,
             home_grid: GridState::default(),
             model_grid: GridState::default(),
             sheet_list: ListController::default(),
@@ -86,6 +97,10 @@ impl App {
         if let Some(screen) = self.previous_screen.take() {
             self.current_screen = screen;
         }
+    }
+
+    pub fn set_editor_tab(&mut self, next: EditorTab) {
+        self.model_editor_tab = next;
     }
 
     pub fn load_models(&mut self) -> rusqlite::Result<()> {
@@ -228,5 +243,27 @@ impl ListController {
             .map_or(len - 1, |i| if i == 0 { len - 1 } else { i - 1 });
 
         self.state.select(Some(previous));
+    }
+}
+
+impl EditorTab {
+    pub fn next(self) -> Self {
+        match self {
+            EditorTab::Name => EditorTab::Description,
+            EditorTab::Description => EditorTab::Pages,
+            EditorTab::Pages => EditorTab::Components,
+            EditorTab::Components => EditorTab::ToolBox,
+            EditorTab::ToolBox => EditorTab::Name,
+        }
+    }
+
+    pub fn previous(self) -> Self {
+        match self {
+            EditorTab::Name => EditorTab::ToolBox,
+            EditorTab::ToolBox => EditorTab::Components,
+            EditorTab::Components => EditorTab::Pages,
+            EditorTab::Pages => EditorTab::Description,
+            EditorTab::Description => EditorTab::Name,
+        }
     }
 }
