@@ -29,14 +29,18 @@ fn main() -> color_eyre::Result<()> {
 
                 match app.current_screen {
                     CurrentScreen::Home => {
-                        if let Some(screen) = handle_global_keys(key, app.current_screen) {
+                        if let Some(screen) = handle_global_keys(key)
+                            .or_else(|| handle_menu_navigation(key, app.current_screen))
+                        {
                             app.set_screen(screen)?;
                         } else {
                             handle_grid_navigation(key, &mut app.home_grid);
                         }
                     }
                     CurrentScreen::NewSheet => {
-                        if let Some(screen) = handle_global_keys(key, app.current_screen) {
+                        if let Some(screen) = handle_global_keys(key)
+                            .or_else(|| handle_menu_navigation(key, app.current_screen))
+                        {
                             app.set_screen(screen)?;
                         } else {
                             match key.code {
@@ -47,12 +51,14 @@ fn main() -> color_eyre::Result<()> {
                         }
                     }
                     CurrentScreen::Model => {
-                        if let Some(screen) = handle_global_keys(key, app.current_screen) {
+                        if let Some(screen) = handle_global_keys(key)
+                            .or_else(|| handle_menu_navigation(key, app.current_screen))
+                        {
+                            app.set_screen(screen)?;
                         } else {
                             handle_grid_navigation(key, &mut app.model_grid);
                         }
                     }
-                            app.set_screen(screen)?;
                     CurrentScreen::Help => match key.code {
                         KeyCode::Esc => app.go_back(),
                         _ => {}
@@ -69,17 +75,31 @@ fn main() -> color_eyre::Result<()> {
     })
 }
 
-fn handle_global_keys(key: KeyEvent, current_screen: CurrentScreen) -> Option<CurrentScreen> {
+fn handle_global_keys(key: KeyEvent) -> Option<CurrentScreen> {
     match (key.code, key.modifiers) {
         (KeyCode::Char('h'), KeyModifiers::CONTROL) => return Some(CurrentScreen::Help),
         _ => {}
     }
 
     match key.code {
-        KeyCode::Char('L') | KeyCode::Tab => Some(CurrentScreen::next(current_screen)),
-        KeyCode::Char('H') => Some(CurrentScreen::previous(current_screen)),
         KeyCode::Char('q') => Some(CurrentScreen::Exiting),
         KeyCode::Char('?') => Some(CurrentScreen::Help),
+        _ => None,
+    }
+}
+
+fn handle_menu_navigation(key: KeyEvent, current_screen: CurrentScreen) -> Option<CurrentScreen> {
+    match key.code {
+        KeyCode::Char('L') | KeyCode::Tab => Some(CurrentScreen::next(current_screen)),
+        KeyCode::Char('H') => Some(CurrentScreen::previous(current_screen)),
+        _ => None,
+    }
+}
+
+fn handle_editor_navigation(key: KeyEvent, current_tab: EditorTab) -> Option<EditorTab> {
+    match key.code {
+        KeyCode::Char('L') | KeyCode::Tab => Some(EditorTab::next(current_tab)),
+        KeyCode::Char('H') => Some(EditorTab::previous(current_tab)),
         _ => None,
     }
 }
