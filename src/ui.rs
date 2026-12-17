@@ -132,26 +132,32 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
     }
 
     if let CurrentScreen::Model = app.current_screen {
-        let models = &app.models;
-        app.model_grid.update_layout(rows, cols, models.len());
+        if app.models.is_empty() {
+            let no_model_text =
+                Text::from("Add a Model to start managing your collection").centered();
+            frame.render_widget(no_model_text, centered_rect(150, 1, main_chunk));
+        } else {
+            let models = &app.models;
+            app.model_grid.update_layout(rows, cols, models.len());
 
-        build_card_grid(
-            frame,
-            &app.model_grid,
-            &grid,
-            cols,
-            rows,
-            &models,
-            |model, line_width| {
-                Text::from(vec![
-                    Line::from(model.name.clone()),
-                    Line::from("─".repeat(line_width as usize)),
-                    Line::from(model.description.clone()),
-                    Line::from(format!("Created at: {}", model.created_at)),
-                    Line::from(format!("Updated at: {}", model.updated_at)),
-                ])
-            },
-        );
+            build_card_grid(
+                frame,
+                &app.model_grid,
+                &grid,
+                cols,
+                rows,
+                &models,
+                |model, line_width| {
+                    Text::from(vec![
+                        Line::from(model.name.clone()),
+                        Line::from("─".repeat(line_width as usize)),
+                        Line::from(model.description.clone()),
+                        Line::from(format!("Created at: {}", model.created_at)),
+                        Line::from(format!("Updated at: {}", model.updated_at)),
+                    ])
+                },
+            );
+        }
     }
 
     if let CurrentScreen::ModelEditor = app.current_screen {
