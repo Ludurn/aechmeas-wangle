@@ -14,10 +14,10 @@ mod tests {
 
     fn create_test_app(screen: CurrentScreen) -> App {
         let connection =
-            aechmeas_wangle::db::open_in_memory().expect("failed t oopen test database");
+            aechmeas_wangle::db::open_in_memory().expect("failed to open test database");
 
         let mut app = App::new(connection);
-        app.current_screen = screen;
+        app.set_screen(screen).expect("failed to initiliaze screen");
 
         app
     }
