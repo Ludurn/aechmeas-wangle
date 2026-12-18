@@ -27,6 +27,7 @@ dependencies = [
  "ratatui",
  "rusqlite",
  "rusqlite_migration",
+ "tui-widget-list",
 ]
 
 [[package]]
@@ -1789,6 +1790,16 @@ dependencies = [
  "sharded-slab",
  "thread_local",
  "tracing-core",
+]
+
+[[package]]
+name = "tui-widget-list"
+version = "0.15.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "768f37c796a0a214c617ae8bda1109b329f0b8c7575e8df0e10054e2b3c40a84"
+dependencies = [
+ "ratatui-core",
+ "ratatui-widgets",
 ]
 
 [[package]]
