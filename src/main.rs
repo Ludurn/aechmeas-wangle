@@ -48,8 +48,8 @@ fn main() -> color_eyre::Result<()> {
                             app.set_screen(screen)?;
                         } else {
                             match key.code {
-                                KeyCode::Char('j') => app.sheet_list.move_down(app.models.len()),
-                                KeyCode::Char('k') => app.sheet_list.move_up(app.models.len()),
+                                KeyCode::Char('j') => app.sheet_list.state.next(),
+                                KeyCode::Char('k') => app.sheet_list.state.previous(),
                                 _ => {}
                             }
                         }
