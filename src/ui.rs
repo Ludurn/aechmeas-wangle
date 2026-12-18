@@ -434,7 +434,7 @@ fn render_dialog(
         .borders(Borders::ALL)
         .style(Style::default().bg(Color::Reset));
 
-    let popup_area = centered_rect(75, 8, area);
+    let popup_area = centered_rect(52, 8, area);
     let line_width = popup_area.width.saturating_sub(2);
 
     let dialog_paragraph = Paragraph::new(dialog_text(line_width))
