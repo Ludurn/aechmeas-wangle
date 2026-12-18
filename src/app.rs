@@ -1,4 +1,3 @@
-use ratatui::widgets::ListState;
 use rusqlite::Connection;
 
 use crate::db::{
@@ -51,7 +50,7 @@ pub struct GridState {
 
 #[derive(Default)]
 pub struct ListController {
-    pub state: ListState,
+    pub state: tui_widget_list::ListState,
 }
 
 pub struct SheetModel {
@@ -235,32 +234,6 @@ impl GridState {
 impl Default for GridState {
     fn default() -> Self {
         Self::new()
-    }
-}
-
-impl ListController {
-    pub fn move_down(&mut self, len: usize) {
-        if len == 0 {
-            self.state.select(None);
-            return;
-        }
-
-        let next = self.state.selected().map_or(0, |i| (i + 1) % len);
-        self.state.select(Some(next));
-    }
-
-    pub fn move_up(&mut self, len: usize) {
-        if len == 0 {
-            self.state.select(None);
-            return;
-        }
-
-        let previous = self
-            .state
-            .selected()
-            .map_or(len - 1, |i| if i == 0 { len - 1 } else { i - 1 });
-
-        self.state.select(Some(previous));
     }
 }
 
