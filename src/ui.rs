@@ -7,7 +7,7 @@ use ratatui::{
         Flex, Layout, Rect,
     },
     style::{Color, Modifier, Style, Stylize},
-    text::{Line, Text},
+    text::{Line, Span, Text},
     widgets::{Block, Borders, Clear, Paragraph, Row, Table, Wrap},
 };
 use tui_widget_list::{ListBuilder, ListView};
@@ -244,19 +244,127 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
                     (EditorTab::ToolBox, "Toolbox") => Color::Magenta,
                     _ => Color::White,
                 };
-                let content = match title {
-                    "Pages" => "page",
-                    "Components" => "component",
-                    "ToolBox" => "toolbox",
-                    _ => "",
+
+                let tab_block = Block::bordered()
+                    .border_style(p_color)
+                    .title(title)
+                    .title_style(p_color);
+
+                match title {
+                    "Pages" => {}
+                    "Components" => {}
+                    "Toolbox" => {
+                        let mut items = Vec::new();
+                        let line_width = tab_block.inner(*tab).width.saturating_sub(2) as usize;
+
+                        for component in editor_lower_content.2 {
+                            match component.its_type.as_str() {
+                                "textbox" => {
+                                    items.push(vec![
+                                        Line::from(""),
+                                        Line::from("Displays the entered text").centered(),
+                                        Line::from(""),
+                                    ]);
+                                }
+                                "numericbox" => {
+                                    let value = 0;
+                                    items.push(vec![
+                                        Line::from(""),
+                                        Line::from(format!("<-- <-  [ {} ]  +> ++>", value))
+                                            .centered(),
+                                        Line::from(""),
+                                    ]);
+                                }
+                                "checkbox" => {
+                                    items.push(vec![
+                                        Line::from(""),
+                                        Line::from("[ ] or [X]").centered(),
+                                        Line::from(""),
+                                    ]);
+                                }
+                                "checklist" => {
+                                    items.push(vec![
+                                        Line::from("[ ] checkbox 1").centered(),
+                                        Line::from("[X] checkbox 2").centered(),
+                                        Line::from(""),
+                                    ]);
+                                }
+                                "slider" => {
+                                    let value = 0;
+                                    let value_limit = 15;
+                                    let width =
+                                        tab_block.inner(*tab).width.saturating_sub(6) as usize;
+
+                                    let occupied = width * value.min(value_limit) / value_limit;
+                                    items.push(vec![
+                                        Line::from(value.to_string()).centered(),
+                                        Line::from(vec![
+                                            Span::styled(
+                                                "▄".repeat(occupied),
+                                                Style::default().fg(Color::White),
+                                            ),
+                                            Span::styled(
+                                                "▄".repeat(width - occupied),
+                                                Style::default().fg(Color::DarkGray),
+                                            ),
+                                        ])
+                                        .centered(),
+                                    ]);
+                                }
+                                _ => {}
+                            }
+                        }
+
+                        let builder = ListBuilder::new(|context| {
+                            let mut item_text = items[context.index].clone();
+                            let component = &editor_lower_content.2[context.index];
+
+                            let arrows = if context.is_selected {
+                                (" > ", " < ")
+                            } else {
+                                ("", "")
+                            };
+
+                            let item_title = [
+                                Line::from(format!("{}{}{}", arrows.0, component.label, arrows.1))
+                                    .centered(),
+                                Line::from("─".repeat(line_width)),
+                            ];
+
+                            item_text.insert(0, item_title[0].clone());
+                            item_text.insert(1, item_title[1].clone());
+
+                            let style = if context.is_selected {
+                                Style::default().bg(Color::White).fg(Color::Black)
+                            } else {
+                                Style::default()
+                            };
+
+                            let item = Paragraph::new(Text::from(item_text.clone()))
+                                .style(style)
+                                .block(Block::bordered().bg(Color::Reset))
+                                .wrap(Wrap {
+                                    trim: (if component.its_type == "textbox" {
+                                        true
+                                    } else {
+                                        false
+                                    }),
+                                });
+
+                            (item, 7)
+                        });
+
+                        let list = ListView::new(builder, items.len());
+
+                        frame.render_stateful_widget(
+                            list,
+                            tab_block.inner(*tab),
+                            &mut app.toolbox_list.state,
+                        );
+                    }
+                    _ => {}
                 };
-                frame.render_widget(
-                    Paragraph::new("")
-                        .block(Block::bordered().title(title))
-                        .centered()
-                        .style(p_color),
-                    *tab,
-                )
+                frame.render_widget(tab_block, *tab)
             }
         }
     }
