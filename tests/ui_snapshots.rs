@@ -42,6 +42,13 @@ mod tests {
     }
 
     #[test]
+    fn new_sheet_screen() {
+        let mut app = create_test_app(CurrentScreen::NewSheet);
+
+        assert_screen_snapshot("new_sheet_screen", &mut app);
+    }
+
+    #[test]
     fn help_screen() {
         let mut app = create_test_app(CurrentScreen::Help);
 
