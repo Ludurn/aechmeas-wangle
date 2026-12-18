@@ -51,6 +51,7 @@ pub struct GridState {
 #[derive(Default)]
 pub struct ListController {
     pub state: tui_widget_list::ListState,
+    pub last_selected: Option<usize>,
 }
 
 pub struct SheetModel {
@@ -72,6 +73,7 @@ pub struct App {
     pub home_grid: GridState,
     pub model_grid: GridState,
     pub sheet_list: ListController,
+    pub toolbox_list: ListController,
     pub models: Vec<Model>,
     pub toolbox: Vec<Component>,
     pub editing_model: SheetModel,
@@ -88,6 +90,7 @@ impl App {
             home_grid: GridState::default(),
             model_grid: GridState::default(),
             sheet_list: ListController::default(),
+            toolbox_list: ListController::default(),
             models: Vec::new(),
             toolbox: Vec::new(),
             editing_model: SheetModel::new(),
@@ -119,6 +122,18 @@ impl App {
     }
 
     pub fn set_editor_tab(&mut self, next: EditorTab) {
+        let toolbox_list = &mut self.toolbox_list;
+
+        if next == EditorTab::ToolBox {
+            toolbox_list.state.selected = if toolbox_list.last_selected != None {
+                toolbox_list.last_selected
+            } else {
+                Some(0)
+            };
+        } else {
+            toolbox_list.state.selected = None;
+        }
+
         self.model_editor_tab = next;
     }
 
