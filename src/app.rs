@@ -102,6 +102,8 @@ impl App {
             } else {
                 Some(0)
             });
+        } else if next == CurrentScreen::ModelEditor {
+            self.load_toolbox()?;
         }
 
         self.previous_screen = Some(self.current_screen);
@@ -122,6 +124,11 @@ impl App {
 
     pub fn load_models(&mut self) -> rusqlite::Result<()> {
         self.models = models::get_all(&self.connection)?;
+        Ok(())
+    }
+
+    pub fn load_toolbox(&mut self) -> rusqlite::Result<()> {
+        self.toolbox = components::get_all_default(&self.connection)?;
         Ok(())
     }
 }
