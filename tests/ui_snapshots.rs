@@ -49,6 +49,13 @@ mod tests {
     }
 
     #[test]
+    fn model_screen() {
+        let mut app = create_test_app(CurrentScreen::Model);
+
+        assert_screen_snapshot("model_screen", &mut app);
+    }
+
+    #[test]
     fn help_screen() {
         let mut app = create_test_app(CurrentScreen::Help);
 
