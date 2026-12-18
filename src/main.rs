@@ -103,6 +103,15 @@ fn main() -> color_eyre::Result<()> {
                                     handle_editor_navigation(key, app.model_editor_tab)
                                 {
                                     app.set_editor_tab(tab);
+                                } else if app.model_editor_tab == EditorTab::ToolBox {
+                                    match key.code {
+                                        KeyCode::Char('j') => app.toolbox_list.state.next(),
+                                        KeyCode::Char('k') => app.toolbox_list.state.previous(),
+                                        _ => {}
+                                    }
+
+                                    app.toolbox_list.last_selected =
+                                        app.toolbox_list.state.selected;
                                 }
                             }
                         },
