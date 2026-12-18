@@ -84,7 +84,7 @@ fn main() -> color_eyre::Result<()> {
                     CurrentScreen::ModelEditor => match app.screen_mode {
                         ScreenMode::Dialog(DialogType::Exit) => match key.code {
                             KeyCode::Char('y') => {
-                                app.go_back();
+                                app.set_screen(CurrentScreen::Model)?;
                                 app.screen_mode = ScreenMode::Normal;
                             }
                             KeyCode::Char('n') => {
