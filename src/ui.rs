@@ -13,17 +13,17 @@ use ratatui::{
 use tui_widget_list::{ListBuilder, ListView};
 
 use crate::app::{
-    App,
+    App, CurrentMode,
     CurrentScreen::{self},
     DialogType::{self},
-    EditorTab, GridState, ScreenMode,
+    EditorTab, GridState, ScreenLayout,
 };
 
 pub fn ui(frame: &mut Frame, app: &mut App) {
     let area = frame.area();
 
-    let constraints = match app.screen_mode {
-        ScreenMode::Editing => vec![Constraint::Min(1), Constraint::Length(3)],
+    let constraints = match app.screen_layout {
+        ScreenLayout::Editor => vec![Constraint::Min(1), Constraint::Length(3)],
         _ => vec![
             Constraint::Length(3),
             Constraint::Min(1),
@@ -32,12 +32,12 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
     };
     let default_layout = Layout::vertical(constraints).split(area);
 
-    let (nav_index, main_index, hints_index) = match app.screen_mode {
-        ScreenMode::Editing => (0, 0, 1),
+    let (nav_index, main_index, hints_index) = match app.screen_layout {
+        ScreenLayout::Editor => (0, 0, 1),
         _ => (0, 1, 2),
     };
 
-    if app.screen_mode != ScreenMode::Editing {
+    if app.screen_layout != ScreenLayout::Editor {
         let nav_layout = Layout::default()
             .direction(Direction::Horizontal)
             .flex(Flex::SpaceEvenly)
@@ -444,8 +444,8 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
         });
     }
 
-    match (&app.screen_mode, &app.current_screen) {
-        (ScreenMode::Dialog(DialogType::Enter), CurrentScreen::Model) => {
+    match (&app.screen_layout, &app.current_screen) {
+        (ScreenLayout::Dialog(DialogType::Enter), CurrentScreen::Model) => {
             render_dialog(frame, main_chunk, "Create?", |line_width| {
                 Text::from(vec![
                     Line::from("Proceed to Model creation menu?"),
@@ -455,7 +455,7 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
                 ])
             });
         }
-        (ScreenMode::Dialog(DialogType::Exit), CurrentScreen::ModelEditor) => {
+        (ScreenLayout::Dialog(DialogType::Exit), CurrentScreen::ModelEditor) => {
             clear_frame(frame);
             render_dialog(frame, main_chunk, "Abandon?", |line_width| {
                 Text::from(vec![

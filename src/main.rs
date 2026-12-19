@@ -2,9 +2,9 @@ use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyModifiers};
 
 use aechmeas_wangle::{
     app::{
-        App, CurrentScreen,
+        App, CurrentMode, CurrentScreen,
         DialogType::{self},
-        EditorTab, GridState, ScreenMode,
+        EditorTab, GridState, ScreenLayout,
     },
     db,
     ui::ui,
@@ -54,20 +54,20 @@ fn main() -> color_eyre::Result<()> {
                             }
                         }
                     }
-                    CurrentScreen::Model => match app.screen_mode {
-                        ScreenMode::Dialog(DialogType::Enter) => match key.code {
+                    CurrentScreen::Model => match app.screen_layout {
+                        ScreenLayout::Dialog(DialogType::Enter) => match key.code {
                             KeyCode::Char('y') => {
                                 app.set_screen(CurrentScreen::ModelEditor)?;
-                                app.screen_mode = ScreenMode::Editing;
+                                app.screen_layout = ScreenLayout::Editor;
                             }
                             KeyCode::Char('n') => {
-                                app.screen_mode = ScreenMode::Normal;
+                                app.screen_layout = ScreenLayout::Normal;
                             }
                             _ => {}
                         },
-                        ScreenMode::Normal => match key.code {
+                        ScreenLayout::Normal => match key.code {
                             KeyCode::Char('a') => {
-                                app.screen_mode = ScreenMode::Dialog(DialogType::Enter);
+                                app.screen_layout = ScreenLayout::Dialog(DialogType::Enter);
                             }
                             _ => {
                                 if let Some(screen) = handle_global_keys(key)
@@ -81,26 +81,29 @@ fn main() -> color_eyre::Result<()> {
                         },
                         _ => {}
                     },
-                    CurrentScreen::ModelEditor => match app.screen_mode {
-                        ScreenMode::Dialog(DialogType::Exit) => match key.code {
+                    CurrentScreen::ModelEditor => match app.screen_layout {
+                        ScreenLayout::Dialog(DialogType::Exit) => match key.code {
                             KeyCode::Char('y') => {
                                 app.set_screen(CurrentScreen::Model)?;
-                                app.screen_mode = ScreenMode::Normal;
+                                app.screen_layout = ScreenLayout::Normal;
                             }
                             KeyCode::Char('n') => {
-                                app.screen_mode = ScreenMode::Editing;
+                                app.screen_layout = ScreenLayout::Editor;
                             }
                             _ => {}
                         },
-                        ScreenMode::Editing => match key.code {
-                            KeyCode::Char('c') => {
-                                app.screen_mode = ScreenMode::Dialog(DialogType::Exit);
+                        ScreenLayout::Editor => match key.code {
+                            KeyCode::Char('c') if app.current_mode == CurrentMode::Normal => {
+                                app.screen_layout = ScreenLayout::Dialog(DialogType::Exit);
                             }
                             _ => {
-                                if let Some(screen) = handle_global_keys(key) {
+                                if let Some(screen) = handle_global_keys(key)
+                                    && app.current_mode == CurrentMode::Normal
+                                {
                                     app.set_screen(screen)?;
                                 } else if let Some(tab) =
                                     handle_editor_navigation(key, app.model_editor_tab)
+                                    && app.current_mode == CurrentMode::Normal
                                 {
                                     app.set_editor_tab(tab);
                                 } else if app.model_editor_tab == EditorTab::ToolBox {

@@ -34,10 +34,16 @@ pub enum DialogType {
 }
 
 #[derive(PartialEq)]
-pub enum ScreenMode {
+pub enum ScreenLayout {
+    Normal,
+    Editor,
+    Dialog(DialogType),
+}
+
+#[derive(PartialEq)]
+pub enum CurrentMode {
     Normal,
     Editing,
-    Dialog(DialogType),
 }
 
 pub struct GridState {
@@ -69,7 +75,8 @@ pub struct App {
     pub current_screen: CurrentScreen,
     pub previous_screen: Option<CurrentScreen>,
     pub model_editor_tab: EditorTab,
-    pub screen_mode: ScreenMode,
+    pub screen_layout: ScreenLayout,
+    pub current_mode: CurrentMode,
     pub home_grid: GridState,
     pub model_grid: GridState,
     pub sheet_list: ListController,
@@ -85,7 +92,8 @@ impl App {
             connection,
             current_screen: CurrentScreen::Home,
             previous_screen: None,
-            screen_mode: ScreenMode::Normal,
+            screen_layout: ScreenLayout::Normal,
+            current_mode: CurrentMode::Normal,
             model_editor_tab: EditorTab::Name,
             home_grid: GridState::default(),
             model_grid: GridState::default(),
