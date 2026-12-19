@@ -108,6 +108,18 @@ fn main() -> color_eyre::Result<()> {
                                     && app.current_mode == CurrentMode::Normal
                                 {
                                     app.set_editor_tab(tab);
+                                } else if app.model_editor_tab == EditorTab::Name {
+                                    handle_text_input(
+                                        key,
+                                        &mut app.model_editor_inputs.name_input,
+                                        &mut app.current_mode,
+                                    )?;
+                                } else if app.model_editor_tab == EditorTab::Description {
+                                    handle_text_input(
+                                        key,
+                                        &mut app.model_editor_inputs.description_input,
+                                        &mut app.current_mode,
+                                    )?;
                                 } else if app.model_editor_tab == EditorTab::ToolBox {
                                     match key.code {
                                         KeyCode::Char('j') => app.toolbox_list.state.next(),
