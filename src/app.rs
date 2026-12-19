@@ -1,9 +1,12 @@
 use rusqlite::Connection;
 
-use crate::db::{
-    components::{self, Component, PageComponent},
-    models::{self, Model},
-    pages::Page,
+use crate::{
+    db::{
+        components::{self, Component, PageComponent},
+        models::{self, Model},
+        pages::Page,
+    },
+    input::TextInput,
 };
 
 #[derive(Clone, Copy, PartialEq)]
@@ -60,6 +63,11 @@ pub struct ListController {
     pub last_selected: Option<usize>,
 }
 
+pub struct ModelEditorInputs {
+    pub name_input: TextInput,
+    pub description_input: TextInput,
+}
+
 pub struct SheetModel {
     pub name: String,
     pub description: String,
@@ -81,6 +89,7 @@ pub struct App {
     pub model_grid: GridState,
     pub sheet_list: ListController,
     pub toolbox_list: ListController,
+    pub model_editor_inputs: ModelEditorInputs,
     pub models: Vec<Model>,
     pub toolbox: Vec<Component>,
     pub editing_model: SheetModel,
@@ -99,6 +108,7 @@ impl App {
             model_grid: GridState::default(),
             sheet_list: ListController::default(),
             toolbox_list: ListController::default(),
+            model_editor_inputs: ModelEditorInputs::default(),
             models: Vec::new(),
             toolbox: Vec::new(),
             editing_model: SheetModel::new(),
@@ -299,6 +309,15 @@ impl SheetModel {
             created_at: String::new(),
             updated_at: String::new(),
             last_access: String::new(),
+        }
+    }
+}
+
+impl Default for ModelEditorInputs {
+    fn default() -> Self {
+        ModelEditorInputs {
+            name_input: TextInput::new(30),
+            description_input: TextInput::new(180),
         }
     }
 }
