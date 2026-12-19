@@ -10,6 +10,7 @@ use ratatui::{
     text::{Line, Span, Text},
     widgets::{Block, Borders, Clear, Paragraph, Row, Table, Wrap},
 };
+use ratatui_textarea::WrapMode;
 use tui_widget_list::{ListBuilder, ListView};
 
 use crate::app::{
@@ -183,10 +184,10 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
             Layout::vertical([Constraint::Length(5), Constraint::Min(1)]).split(main_chunk);
 
         {
-            let editor_upper_content = [
-                app.editing_model.name.as_str(),
-                app.editing_model.description.as_str(),
-            ];
+            let editor_upper_content = (
+                app.model_editor_inputs.name_input.clone(),
+                app.model_editor_inputs.description_input.clone(),
+            );
 
             let editor_upper_tabs = Layout::default()
                 .direction(Direction::Vertical)
@@ -195,22 +196,45 @@ pub fn ui(frame: &mut Frame, app: &mut App) {
 
             let editor_upper_labels = ["Name", "Description"];
 
-            for (index, (tab, &title)) in editor_upper_tabs
+            for (_, ((tab, &title), input)) in editor_upper_tabs
                 .iter()
                 .zip(editor_upper_labels.iter())
+                .zip([editor_upper_content.0, editor_upper_content.1].iter_mut())
                 .enumerate()
             {
-                let p_color = match (&app.model_editor_tab, title) {
-                    (EditorTab::Name, "Name") => Color::Magenta,
-                    (EditorTab::Description, "Description") => Color::Magenta,
-                    _ => Color::White,
+                let selected_input_color = match (&app.model_editor_tab, title) {
+                    (EditorTab::Name, "Name") => match &app.current_mode {
+                        CurrentMode::Normal => (Color::Magenta, Color::Magenta),
+                        CurrentMode::Editing => (Color::Magenta, Color::Green),
+                    },
+                    (EditorTab::Description, "Description") => match &app.current_mode {
+                        CurrentMode::Normal => (Color::Magenta, Color::Magenta),
+                        CurrentMode::Editing => (Color::Magenta, Color::Green),
+                    },
+                    _ => {
+                        input.textarea.set_cursor_style(Style::default());
+                        (Color::White, Color::White)
+                    }
                 };
+
+                let text_layout = Layout::horizontal([
+                    Constraint::Length(title.len() as u16 + 2),
+                    Constraint::Length(input.char_limit as u16 + 2),
+                ])
+                .split(*tab);
+
+                input
+                    .textarea
+                    .set_style(Style::default().fg(selected_input_color.1));
+
+                input.textarea.set_cursor_line_style(Style::default());
+                input.textarea.set_wrap_mode(WrapMode::WordOrGlyph);
+
                 frame.render_widget(
-                    Paragraph::new(format!("{}: {}", title, editor_upper_content[index]))
-                        .block(Block::default())
-                        .style(p_color),
-                    *tab,
+                    Paragraph::new(format!("{title}: ")).fg(selected_input_color.0),
+                    text_layout[0],
                 );
+                frame.render_widget(&input.textarea, text_layout[1]);
             }
         }
 
