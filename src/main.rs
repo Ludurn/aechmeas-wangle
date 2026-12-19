@@ -1,4 +1,4 @@
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyModifiers};
+use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 use aechmeas_wangle::{
     app::{
@@ -7,8 +7,10 @@ use aechmeas_wangle::{
         EditorTab, GridState, ScreenLayout,
     },
     db,
+    input::{InputMode, TextInput},
     ui::ui,
 };
+use ratatui_textarea::CursorMove;
 
 fn main() -> color_eyre::Result<()> {
     color_eyre::install()?;
@@ -173,4 +175,56 @@ fn handle_grid_navigation(key: KeyEvent, view: &mut GridState) {
         KeyCode::Char('l') => view.right(),
         _ => {}
     }
+}
+
+fn handle_text_input(
+    key: KeyEvent,
+    input: &mut TextInput,
+    mode: &mut CurrentMode,
+) -> std::io::Result<()> {
+    match input.input_mode {
+        InputMode::Normal => match key.code {
+            KeyCode::Char('e') => {
+                *mode = CurrentMode::Editing;
+                input.input_mode = InputMode::Editing;
+            }
+            KeyCode::Char('h') => {
+                input.textarea.move_cursor(CursorMove::Back);
+            }
+            KeyCode::Char('j') => {
+                input.textarea.move_cursor(CursorMove::Down);
+            }
+            KeyCode::Char('k') => {
+                input.textarea.move_cursor(CursorMove::Up);
+            }
+            KeyCode::Char('l') => {
+                input.textarea.move_cursor(CursorMove::Forward);
+            }
+            _ => {}
+        },
+        InputMode::Editing if key.kind == KeyEventKind::Press => match key.code {
+            KeyCode::Left => {
+                input.textarea.move_cursor(CursorMove::Back);
+            }
+            KeyCode::Right => {
+                input.textarea.move_cursor(CursorMove::Forward);
+            }
+            KeyCode::Char(_) => {
+                if input.textarea.clone().lines().join("\n").len() <= input.char_limit {
+                    input.textarea.input(key);
+                }
+            }
+            KeyCode::Backspace => {
+                input.textarea.delete_char();
+            }
+            KeyCode::Esc => {
+                *mode = CurrentMode::Normal;
+                input.input_mode = InputMode::Normal;
+            }
+            _ => {}
+        },
+        _ => {}
+    }
+
+    Ok(())
 }
